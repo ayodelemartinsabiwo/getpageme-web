@@ -35,10 +35,17 @@ jobs:
           test -s public/.well-known/assetlinks.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Package website and its Android association
+        run: |
+          tar --exclude='.[^/]*' -C public -cf "$RUNNER_TEMP/artifact.tar" .
+          tar -C public -rf "$RUNNER_TEMP/artifact.tar" .well-known/assetlinks.json
       - name: Upload website
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-artifact@v4
         with:
-          path: public
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
       - name: Publish branded site
         id: deployment
         uses: actions/deploy-pages@v4
